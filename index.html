@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2D1B4E">
+<title>💕 Love & Truth — 专属互动游戏</title>
+<style>
+/* ============================================================
+   CSS Custom Properties (Design Tokens)
+   ============================================================ */
+:root {
+  --pink-light: #FFB6C1;
+  --pink-medium: #FFC0CB;
+  --pink-deep: #FF69B4;
+  --purple-light: #DDA0DD;
+  --purple-lavender: #E6E6FA;
+  --purple-deep: #9370DB;
+  --red-romantic: #C41E3A;
+  --red-deep: #8B0000;
+  --gold-accent: #FFD700;
+  --gold-light: #FFF8DC;
+  --white-warm: #FFF5F5;
+  --white-pure: #FFFFFF;
+  --bg-start: #2D1B4E;
+  --bg-mid: #4A1A3A;
+  --bg-end: #1A0A2E;
+  --bg-gradient: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-mid) 50%, var(--bg-end) 100%);
+  --card-bg: rgba(255, 255, 255, 0.07);
+  --card-bg-hover: rgba(255, 255, 255, 0.12);
+  --card-border: rgba(255, 182, 193, 0.25);
+  --card-glass: blur(12px);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-glow-pink: 0 0 20px rgba(255, 182, 193, 0.3);
+  --shadow-glow-gold: 0 0 20px rgba(255, 215, 0, 0.3);
+  --font-title: 'Georgia', 'Palatino Linotype', serif;
+  --font-body: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-cursive: 'Brush Script MT', 'Apple Chancery', cursive;
+  --radius-sm: 8px; --radius-md: 16px; --radius-lg: 24px; --radius-full: 50%;
+  --anim-fast: 0.2s; --anim-normal: 0.4s; --anim-slow: 0.6s;
+  --z-canvas: 0; --z-content: 1; --z-card: 2; --z-overlay: 10; --z-modal: 20; --z-toast: 30;
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg-gradient);
+  color: var(--white-warm);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+input, textarea, select {
+  font-family: var(--font-body);
+  outline: none;
+}
+
+/* ============================================================
+   Particle Canvas
+   ============================================================ */
+#particle-canvas {
+  position: fixed; inset: 0; z-index: var(--z-canvas);
+  pointer-events: none;
+}
+
+/* ============================================================
+   App Container
+   ============================================================ */
+#app-container {
+  position: relative; z-index: var(--z-content);
+  max-width: 800px; margin: 0 auto;
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  display: flex; flex-direction: column;
+}
+
+/* ============================================================
+   Screen Management
+   ============================================================ */
+.screen { display: none; flex-direction: column; flex: 1; width: 100%; }
+.screen.active { display: flex; animation: fadeIn var(--anim-normal) ease-out; }
+.hidden { display: none !important; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   Floating Hearts (Background Decoration)
+   ============================================================ */
+.floating-hearts { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.floating-heart {
+  position: absolute; bottom: -50px;
+  animation: float-up var(--duration) linear infinite;
+  animation-delay: var(--delay);
+  opacity: 0;
+  font-size: var(--size);
+}
+@keyframes float-up {
+  0% { transform: translateY(0) scale(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-110vh) scale(1.2) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 28px; border-radius: var(--radius-full);
+  font-size: 1rem; font-weight: 600; transition: all var(--anim-fast) ease;
+  min-height: 48px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--pink-deep), var(--purple-deep));
+  color: var(--white-pure); box-shadow: var(--shadow-glow-pink);
+}
+.btn-primary:hover, .btn-primary:active { transform: scale(1.05); box-shadow: 0 0 30px rgba(255,105,180,0.5); }
+.btn-secondary {
+  background: var(--card-bg); color: var(--white-warm);
+  border: 1px solid var(--card-border);
+  backdrop-filter: var(--card-glass);
+}
+.btn-secondary:hover, .btn-secondary:active { background: var(--card-bg-hover); }
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold-accent), #FFA500);
+  color: #4A1A3A; font-weight: 700; box-shadow: var(--shadow-glow-gold);
+}
+.btn-gold:hover, .btn-gold:active { transform: scale(1.05); }
+.btn-small { padding: 8px 16px; font-size: 0.85rem; min-height: 40px; }
+.btn-danger { background: var(--red-romantic); color: white; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+/* ============================================================
+   Welcome Screen
+   ============================================================ */
+#screen-welcome { align-items: center; justify-content: center; text-align: center; gap: 32px; }
+.welcome-title {
+  font-family: var(--font-title); font-size: clamp(2.2rem, 7vw, 3.5rem);
+  background: linear-gradient(135deg, var(--pink-light), var(--gold-accent), var(--pink-deep));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleGlow 3s ease-in-out infinite;
+  line-height: 1.3;
+}
+@keyframes titleGlow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(255,182,193,0.4)); }
+  50% { filter: drop-shadow(0 0 20px rgba(255,182,193,0.8)); }
+}
+.welcome-subtitle {
+  font-family: var(--font-cursive); font-size: clamp(1.1rem, 3vw, 1.5rem);
+  color: var(--purple-light); opacity: 0.85;
+}
+.welcome-buttons { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 280px; }
+.welcome-buttons .btn { width: 100%; }
+
+/* ============================================================
+   Character Screen
+   ============================================================ */
+#screen-characters { gap: 20px; padding-top: 10px; }
+.characters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 500px) { .characters-grid { grid-template-columns: 1fr; } }
+.char-panel {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius-lg); padding: 16px;
+  backdrop-filter: var(--card-glass);
+  display: flex; flex-direction: column; gap: 12px;
+}
+.char-panel h3 { font-family: var(--font-title); text-align: center; font-size: 1.1rem; color: var(--pink-light); }
+.char-panel input[type="text"] {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-full);
+  border: 1px solid var(--card-border); background: rgba(255,255,255,0.1);
+  color: var(--white-pure); font-size: 0.95rem;
+}
+.char-panel input[type="text"]::placeholder { color: rgba(255,255,255,0.4); }
+.char-panel input[type="text"]:focus { border-color: var(--pink-deep); }
+.avatar-grid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.avatar-option {
+  font-size: 1.6rem; padding: 6px; border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.05); cursor: pointer;
+  transition: all var(--anim-fast); border: 2px solid transparent;
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.avatar-option.selected { border-color: var(--gold-accent); box-shadow: 0 0 12px rgba(255,215,0,0.4); background: rgba(255,215,0,0.15); }
+.tags-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-option {
+  font-size: 0.75rem; padding: 4px 10px; border-radius: var(--radius-full);
+  background: rgba(255,255,255,0.08); cursor: pointer;
+  border: 1px solid var(--card-border); transition: all var(--anim-fast);
+}
+.tag-option.selected { background: var(--pink-deep); border-color: var(--pink-deep); color: white; }
+.color-swatches { display: flex; gap: 8px; }
+.color-swatch {
+  width: 28px; height: 28px; border-radius: var(--radius-full); cursor: pointer;
+  border: 2px solid transparent; transition: all var(--anim-fast);
+}
+.color-swatch.selected { border-color: white; box-shadow: 0 0 10px currentColor; }
+.char-nav { display: flex; gap: 12px; justify-content: center; padding-bottom: 10px; }
+
+/* ============================================================
+   Scenario Screen
+   ============================================================ */
+#screen-scenario { gap: 20px; padding-top: 10px; }
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.scenario-card {
+  background: var(--card-bg); border: 2px solid var(--card-border);
+  border-radius: var(--radius-md); padding: 16px; cursor: pointer;
+  transition: all var(--anim-fast); text-align: center;
+  backdrop-filter: var(--card-glass);
+}
+.scenario-card:hover { border-color: var(--pink-medium); background: var(--card-bg-hover); }
+.scenario-card.selected { border-color: var(--gold-accent); box-shadow: var(--shadow-glow-gold); }
+.scenario-card .sc-icon { font-size: 2rem; }
+.scenario-card .sc-name { font-family: var(--font-title); font-size: 1rem; margin: 6px 0 4px; }
+.scenario-card .sc-desc { font-size: 0.8rem; opacity: 0.7; }
+.scenario-card .sc-mood { font-size: 0.7rem; margin-top: 6px; opacity: 0.6; }
+
+/* ============================================================
+   Tier Screen
+   ============================================================ */
+#screen-tiers { gap: 20px; padding-top: 10px; align-items: center; }
+.tiers-grid { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 450px; }
+.tier-card {
+  background: var(--card-bg); border: 2px solid var(--card-border);
+  border-radius: var(--radius-lg); padding: 20px; cursor: pointer;
+  transition: all var(--anim-fast); display: flex; gap: 14px; align-items: center;
+  backdrop-filter: var(--card-glass); position: relative; overflow: hidden;
+}
+.tier-card:hover { border-color: var(--pink-medium); }
+.tier-card.selected { border-color: var(--gold-accent); box-shadow: var(--shadow-glow-gold); }
+.tier-card.locked { opacity: 0.5; cursor: not-allowed; }
+.tier-card.locked::after { content: '🔒'; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; }
+.tier-icon { font-size: 2.5rem; flex-shrink: 0; }
+.tier-info { flex: 1; }
+.tier-info .tier-name { font-family: var(--font-title); font-size: 1.2rem; margin-bottom: 4px; }
+.tier-info .tier-desc { font-size: 0.85rem; opacity: 0.7; }
+.tier-check { font-size: 1.5rem; flex-shrink: 0; opacity: 0; transition: opacity var(--anim-fast); }
+.tier-card.selected .tier-check { opacity: 1; }
+.tier-1 { border-left: 4px solid var(--pink-light); }
+.tier-2 { border-left: 4px solid var(--pink-deep); }
+.tier-3 { border-left: 4px solid var(--red-romantic); }
+
+/* ============================================================
+   Gameplay Screen
+   ============================================================ */
+#screen-gameplay { gap: 16px; }
+.game-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px; background: var(--card-bg);
+  border-radius: var(--radius-md); backdrop-filter: var(--card-glass);
+  border: 1px solid var(--card-border);
+}
+.player-info { text-align: center; min-width: 80px; }
+.player-info .pi-name { font-size: 0.9rem; font-weight: 600; }
+.player-info .pi-score { font-size: 1.3rem; font-weight: 700; color: var(--gold-accent); }
+.player-info .pi-avatar { font-size: 1.5rem; }
+.turn-indicator {
+  animation: pulse 2s ease-in-out infinite;
+  font-size: 1.8rem;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+.turn-indicator.p1 { color: var(--pink-light); }
+.turn-indicator.p2 { color: var(--purple-light); }
+.round-badge {
+  font-size: 0.8rem; background: rgba(255,255,255,0.1);
+  padding: 4px 10px; border-radius: var(--radius-full);
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* Card Area */
+.card-area {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+  position: relative; min-height: 380px;
+}
+/* 3D Card */
+.card-container { perspective: 800px; width: 300px; height: 400px; }
+@media (min-width: 500px) { .card-container { width: 320px; height: 430px; } }
+.card-inner {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.card-inner.is-flipped { transform: rotateY(180deg); }
+.card-front, .card-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-lg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.card-front {
+  background: linear-gradient(135deg, var(--pink-deep), var(--purple-deep));
+  border: 2px solid var(--gold-accent);
+  box-shadow: var(--shadow-lg), var(--shadow-glow-gold);
+  cursor: pointer;
+}
+.card-front .deck-icon { font-size: 4rem; }
+.card-front .deck-label { font-family: var(--font-title); font-size: 1.2rem; margin-top: 8px; }
+.card-front:hover { box-shadow: 0 0 40px rgba(255,215,0,0.5); }
+.card-back {
+  background: linear-gradient(135deg, #3D1B5E, #5A2040);
+  border: 2px solid var(--gold-accent);
+  box-shadow: var(--shadow-lg);
+  transform: rotateY(180deg);
+  padding: 24px; text-align: center; gap: 14px; overflow-y: auto;
+}
+.card-back .cb-badge {
+  font-size: 0.8rem; padding: 4px 12px; border-radius: var(--radius-full);
+  font-weight: 600; text-transform: uppercase;
+}
+.badge-truth { background: var(--purple-deep); color: white; }
+.badge-dare { background: var(--red-romantic); color: white; }
+.card-back .cb-tier { font-size: 0.85rem; opacity: 0.7; }
+.card-back .cb-text {
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  line-height: 1.6; flex: 1; display: flex; align-items: center;
+}
+.card-back .cb-tags { font-size: 0.75rem; opacity: 0.5; }
+.card-back .cb-points {
+  font-size: 0.85rem; color: var(--gold-accent); font-weight: 600;
+}
+
+/* Game Actions */
+.game-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.timer-display {
+  font-size: 1.5rem; font-weight: 700; color: var(--gold-accent);
+  font-variant-numeric: tabular-nums; text-align: center;
+}
+.timer-display.warning { color: var(--red-romantic); animation: pulse 0.5s ease-in-out infinite; }
+
+/* Wheel Area */
+.wheel-section { text-align: center; }
+#wheel-canvas { max-width: 280px; width: 100%; }
+
+/* ============================================================
+   Toast
+   ============================================================ */
+#toast-container {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  z-index: var(--z-toast); display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  padding: 12px 24px; border-radius: var(--radius-full);
+  font-weight: 600; font-size: 0.9rem;
+  animation: toastIn 0.3s ease-out, toastOut 0.3s 2.7s ease-in forwards;
+  text-align: center; white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+.toast-success { background: var(--purple-deep); color: white; }
+.toast-info { background: var(--card-bg); color: var(--white-warm); backdrop-filter: var(--card-glass); border: 1px solid var(--card-border); }
+.toast-warning { background: #FFA500; color: #333; }
+.toast-special { background: linear-gradient(135deg, var(--gold-accent), var(--pink-deep)); color: white; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-20px); } }
+
+/* ============================================================
+   Modal
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: var(--z-modal); display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-content {
+  background: linear-gradient(135deg, #3D1B5E, #2D1B4E);
+  border: 1px solid var(--card-border); border-radius: var(--radius-lg);
+  padding: 24px; max-width: 440px; width: 100%;
+  box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px;
+}
+.modal-content h3 { font-family: var(--font-title); color: var(--pink-light); }
+.modal-content input, .modal-content textarea, .modal-content select {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border); background: rgba(255,255,255,0.1);
+  color: var(--white-pure); font-size: 0.9rem;
+}
+.modal-content textarea { min-height: 80px; resize: vertical; }
+.modal-content select option { background: #2D1B4E; color: white; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ============================================================
+   Settings & History Screens
+   ============================================================ */
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0; border-bottom: 1px solid var(--card-border); gap: 12px;
+}
+.setting-row label { font-size: 0.95rem; }
+.setting-row select, .setting-row input[type="range"] {
+  background: rgba(255,255,255,0.1); border: 1px solid var(--card-border);
+  color: white; padding: 6px 10px; border-radius: var(--radius-sm);
+}
+/* Toggle Switch */
+.toggle-switch { position: relative; display: inline-block; width: 48px; height: 26px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; background: rgba(255,255,255,0.2);
+  border-radius: 26px; cursor: pointer; transition: var(--anim-fast);
+}
+.toggle-slider::before {
+  content: ''; position: absolute; height: 20px; width: 20px;
+  left: 3px; bottom: 3px; background: white; border-radius: 50%;
+  transition: var(--anim-fast);
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--pink-deep); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+
+.history-list {
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 60vh; overflow-y: auto; padding-right: 8px;
+}
+.history-entry {
+  background: var(--card-bg); border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.85rem;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.history-entry .he-turn { color: var(--gold-accent); font-weight: 700; flex-shrink: 0; }
+.history-entry .he-content { flex: 1; }
+.history-entry .he-player { font-weight: 600; color: var(--pink-light); }
+.history-entry .he-skipped { opacity: 0.5; text-decoration: line-through; }
+
+/* Game Over Summary */
+.game-over-card {
+  background: var(--card-bg); border: 2px solid var(--gold-accent);
+  border-radius: var(--radius-lg); padding: 32px; text-align: center;
+  backdrop-filter: var(--card-glass); box-shadow: var(--shadow-glow-gold);
+}
+#game-over-overlay {
+  position: absolute; inset: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: center;
+}
+#game-over-overlay .game-over-card { max-width: 400px; width: 100%; }
+.game-over-card h2 { font-family: var(--font-title); color: var(--gold-accent); font-size: 1.8rem; }
+.game-over-card .summary-stats { margin: 16px 0; font-size: 1rem; line-height: 1.8; }
+.game-over-card .winner { font-size: 1.3rem; color: var(--pink-light); font-weight: 700; }
+
+/* Screen Headers */
+.screen-header { text-align: center; padding: 12px 0; }
+.screen-header h2 { font-family: var(--font-title); color: var(--pink-light); font-size: 1.4rem; }
+.screen-header p { font-size: 0.85rem; opacity: 0.6; margin-top: 4px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+.wheel-indicator {
+  position: relative; display: inline-flex; align-items: center; gap: 4px;
+}
+.wheel-indicator .badge {
+  position: absolute; top: -8px; right: -12px;
+  background: var(--gold-accent); color: #333; font-size: 0.7rem;
+  font-weight: 700; padding: 2px 6px; border-radius: var(--radius-full);
+}
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="floating-hearts" id="floating-hearts"></div>
+
+<div id="app-container">
+  <!-- Welcome Screen -->
+  <div id="screen-welcome" class="screen active">
+    <div class="welcome-title">💕 Love &amp; Truth</div>
+    <div class="welcome-subtitle">专属互动游戏 · 让每一次触碰都更靠近</div>
+    <div class="welcome-buttons">
+      <button class="btn btn-primary" data-action="go-characters">✨ 开始新游戏</button>
+      <button class="btn btn-secondary" data-action="continue-game" id="btn-continue">📂 继续上次游戏</button>
+      <button class="btn btn-secondary" data-action="go-settings">⚙️ 设置</button>
+    </div>
+  </div>
+
+  <!-- Character Creation Screen -->
+  <div id="screen-characters" class="screen hidden">
+    <div class="screen-header">
+      <h2>👩‍❤️‍👩 创建你们的角色</h2>
+      <p>为彼此定制专属形象</p>
+    </div>
+    <div class="characters-grid">
+      <div class="char-panel" data-player="p1">
+        <h3>💗 玩家一</h3>
+        <input type="text" placeholder="你的名字，亲爱的..." data-field="name" data-player="p1" maxlength="12">
+        <label>选择头像</label>
+        <div class="avatar-grid" data-field="avatar" data-player="p1"></div>
+        <label>个性标签（最多3个）</label>
+        <div class="tags-row" data-field="personality" data-player="p1"></div>
+        <label>代表色</label>
+        <div class="color-swatches" data-field="color" data-player="p1"></div>
+      </div>
+      <div class="char-panel" data-player="p2">
+        <h3>💜 玩家二</h3>
+        <input type="text" placeholder="你的名字，亲爱的..." data-field="name" data-player="p2" maxlength="12">
+        <label>选择头像</label>
+        <div class="avatar-grid" data-field="avatar" data-player="p2"></div>
+        <label>个性标签（最多3个）</label>
+        <div class="tags-row" data-field="personality" data-player="p2"></div>
+        <label>代表色</label>
+        <div class="color-swatches" data-field="color" data-player="p2"></div>
+      </div>
+    </div>
+    <div class="char-nav">
+      <button class="btn btn-secondary" data-action="go-welcome">← 返回</button>
+      <button class="btn btn-primary" data-action="go-scenario">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Scenario Selection Screen -->
+  <div id="screen-scenario" class="screen hidden">
+    <div class="screen-header">
+      <h2>📖 选择场景</h2>
+      <p>选一个属于你们的夜晚主题</p>
+    </div>
+    <div class="scenario-grid" id="scenario-grid"></div>
+    <div style="display:flex;gap:12px;justify-content:center;padding-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-small" data-action="create-scenario">➕ 自定义场景</button>
+    </div>
+    <div class="char-nav">
+      <button class="btn btn-secondary" data-action="go-characters">← 返回</button>
+      <button class="btn btn-primary" data-action="go-tiers" id="btn-scenario-next">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Tier Selection Screen -->
+  <div id="screen-tiers" class="screen hidden">
+    <div class="screen-header">
+      <h2>🔥 选择互动等级</h2>
+      <p>选择你们今晚想探索的范围（可多选）</p>
+    </div>
+    <div class="tiers-grid" id="tiers-grid"></div>
+    <div class="char-nav">
+      <button class="btn btn-secondary" data-action="go-scenario">← 返回</button>
+      <button class="btn btn-gold" data-action="start-game" id="btn-start-game">🎮 开始游戏！</button>
+    </div>
+  </div>
+
+  <!-- Gameplay Screen -->
+  <div id="screen-gameplay" class="screen hidden">
+    <div class="game-header" id="game-header"></div>
+    <div class="card-area" id="card-area">
+      <div class="card-container" id="card-container">
+        <div class="card-inner" id="card-inner">
+          <div class="card-front" id="card-front">
+            <div class="deck-icon">🃏</div>
+            <div class="deck-label">点击抽卡</div>
+          </div>
+          <div class="card-back" id="card-back">
+            <div class="cb-badge" id="cb-badge"></div>
+            <div class="cb-tier" id="cb-tier"></div>
+            <div class="cb-text" id="cb-text"></div>
+            <div class="cb-tags" id="cb-tags"></div>
+            <div class="cb-points" id="cb-points"></div>
+          </div>
+        </div>
+      </div>
+      <div class="timer-display hidden" id="timer-display"></div>
+      <!-- Game Over Overlay -->
+      <div class="hidden" id="game-over-overlay"></div>
+    </div>
+    <div class="game-actions" id="game-actions">
+      <button class="btn btn-primary hidden" data-action="draw-card" id="btn-draw">🎴 抽一张卡</button>
+      <button class="btn btn-gold hidden" data-action="complete-card" id="btn-complete">✅ 完成</button>
+      <button class="btn btn-secondary hidden" data-action="skip-card" id="btn-skip">⏭️ 跳过</button>
+      <button class="btn btn-secondary hidden" data-action="spin-wheel" id="btn-wheel">
+        🎡 幸运转盘 <span class="wheel-indicator"><span class="badge" id="wheel-spins">0</span></span>
+      </button>
+    </div>
+    <div class="game-actions hidden" id="game-over-actions"></div>
+    <div class="wheel-section hidden" id="wheel-section">
+      <canvas id="wheel-canvas" width="280" height="280"></canvas>
+      <p style="font-size:0.8rem;opacity:0.5;margin-top:6px;">旋转结果</p>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding-bottom:10px;">
+      <button class="btn btn-secondary btn-small" data-action="restart-game">🔄 重新开始</button>
+      <button class="btn btn-secondary btn-small" data-action="go-history">📋 记录</button>
+      <button class="btn btn-secondary btn-small" data-action="go-settings">⚙️ 设置</button>
+      <button class="btn btn-danger btn-small" data-action="end-game">🚪 结束游戏</button>
+    </div>
+  </div>
+
+  <!-- Settings Screen -->
+  <div id="screen-settings" class="screen hidden">
+    <div class="screen-header">
+      <h2>⚙️ 设置</h2>
+    </div>
+    <div style="background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius-md);padding:16px;backdrop-filter:var(--card-glass);">
+      <div class="setting-row">
+        <label>🎵 背景音乐</label>
+        <label class="toggle-switch"><input type="checkbox" data-setting="musicEnabled" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <label>🔔 音效</label>
+        <label class="toggle-switch"><input type="checkbox" data-setting="sfxEnabled" checked><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <label>⏱️ 大冒险计时器</label>
+        <label class="toggle-switch"><input type="checkbox" data-setting="timerEnabled"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <label>计时时长（秒）</label>
+        <select data-setting="timerDuration">
+          <option value="30">30秒</option><option value="60" selected>60秒</option>
+          <option value="90">90秒</option><option value="120">120秒</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <label>🔒 🌶️等级需要解锁</label>
+        <label class="toggle-switch"><input type="checkbox" data-setting="tier3UnlockRequired"><span class="toggle-slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <label>解锁所需回合数</label>
+        <select data-setting="tier3UnlockTurnCount">
+          <option value="5">5回合</option><option value="10" selected>10回合</option>
+          <option value="15">15回合</option><option value="20">20回合</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap;">
+      <button class="btn btn-secondary btn-small" data-action="go-welcome">← 返回主页</button>
+      <button class="btn btn-secondary btn-small" data-action="add-custom-card">➕ 添加自定义卡牌</button>
+      <button class="btn btn-danger btn-small" data-action="reset-data">🗑️ 清除所有数据</button>
+    </div>
+  </div>
+
+  <!-- History Screen -->
+  <div id="screen-history" class="screen hidden">
+    <div class="screen-header">
+      <h2>📋 会话记录</h2>
+      <p>回顾这个甜蜜的夜晚</p>
+    </div>
+    <div class="history-list" id="history-list">
+      <p style="text-align:center;opacity:0.5;">暂无记录，开始游戏吧~</p>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+      <button class="btn btn-secondary btn-small" data-action="go-gameplay">← 返回游戏</button>
+      <button class="btn btn-secondary btn-small" data-action="clear-history">🗑️ 清除记录</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-content" id="modal-content"></div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ==========================================================
+  // CONSTANTS
+  // ==========================================================
+  const AVATARS = [
+    '👸','🎨','🌸','🌟','🦋','🌙','🎀','💎','🌺','🍓',
+    '🫧','💫','🐱','🕊️','🌻','🎵','✨','💝','🥀','🌈'
+  ];
+
+  const PERSONALITY_TAGS = [
+    '浪漫', '俏皮', '温柔', '热情', '文艺',
+    '害羞', '大胆', '细心', '幽默', '安静'
+  ];
+
+  const COLORS = [
+    { hex: '#FFB6C1', name: '柔粉' },
+    { hex: '#DDA0DD', name: '暖紫' },
+    { hex: '#FF69B4', name: '亮粉' },
+    { hex: '#FFC0CB', name: '樱花粉' },
+    { hex: '#FFD700', name: '金色' },
+    { hex: '#FF7F9F', name: '珊瑚' },
+  ];
+
+  const SCENARIOS = [
+    { id: 'first-date', name: '初次约会', desc: '重温初次心动时的甜蜜与紧张', mood: '浪漫', icon: '💕', tags: ['first_time', 'nostalgia'] },
+    { id: 'anniversary', name: '纪念日庆典', desc: '庆祝属于你们的特别日子', mood: '浪漫', icon: '🥂', tags: ['nostalgia', 'celebration'] },
+    { id: 'cozy-night', name: '温馨居家夜', desc: '毯子、蜡烛、两个人的温暖时光', mood: '亲密', icon: '🕯️', tags: ['cozy', 'relaxed'] },
+    { id: 'getaway', name: '周末出逃', desc: '抛开一切，只有你和我的小旅行', mood: '冒险', icon: '🏖️', tags: ['adventure', 'escape'] },
+    { id: 'deep-talk', name: '深夜对谈', desc: '那些藏在心底、想对你说的话', mood: '亲密', icon: '🌙', tags: ['deep', 'communication'] },
+    { id: 'playful', name: '调皮捣蛋', desc: '笑声和惊喜不断的放肆夜晚', mood: '俏皮', icon: '🎉', tags: ['fun', 'spontaneous'] },
+  ];
+
+  // ==========================================================
+  // CARD DATABASE
+  // ==========================================================
+  const CARD_DATABASE = [
+    // === MILD TRUTHS (12) ===
+    { id:'m-t-01', category:'truth', tier:'mild', loveLanguage:'communication', text:'你是从哪个瞬间开始，确定自己被她深深吸引的？', points:10, isMutual:false, scenarioTags:['first_time','nostalgia'] },
+    { id:'m-t-02', category:'truth', tier:'mild', loveLanguage:'communication', text:'你们第一次约会时，你心里最紧张的那个时刻是什么？', points:10, isMutual:false, scenarioTags:['first_time'] },
+    { id:'m-t-03', category:'truth', tier:'mild', loveLanguage:'words_of_affirmation', text:'哪一首歌会让你第一时间想到她？为什么？', points:10, isMutual:false, scenarioTags:['nostalgia'] },
+    { id:'m-t-04', category:'truth', tier:'mild', loveLanguage:'words_of_affirmation', text:'你的伴侣做过最让你感动的一件事是什么？', points:10, isMutual:false, scenarioTags:['nostalgia','celebration'] },
+    { id:'m-t-05', category:'truth', tier:'mild', loveLanguage:'words_of_affirmation', text:'你最喜欢她性格中的哪一点？详细说说。', points:10, isMutual:false, scenarioTags:[] },
+    { id:'m-t-06', category:'truth', tier:'mild', loveLanguage:'communication', text:'如果能重温你们在一起后的某一天，你想选哪一天？', points:10, isMutual:false, scenarioTags:['nostalgia'] },
+    { id:'m-t-07', category:'truth', tier:'mild', loveLanguage:'communication', text:'她日常做的什么小事，会让你心里偷偷泛起涟漪？', points:10, isMutual:false, scenarioTags:['cozy'] },
+    { id:'m-t-08', category:'truth', tier:'mild', loveLanguage:'communication', text:'你第一次见到她时，对她的第一印象是什么？', points:10, isMutual:false, scenarioTags:['first_time'] },
+    { id:'m-t-09', category:'truth', tier:'mild', loveLanguage:'words_of_affirmation', text:'你最喜欢她身体的哪个部位？（保持甜蜜哦~）', points:10, isMutual:false, scenarioTags:[] },
+    { id:'m-t-10', category:'truth', tier:'mild', loveLanguage:'communication', text:'你什么时候觉得自己离她最近？是身体上还是心灵上？', points:10, isMutual:false, scenarioTags:['deep','cozy'] },
+    { id:'m-t-11', category:'truth', tier:'mild', loveLanguage:'communication', text:'你们作为伴侣，最想一起实现的梦想是什么？', points:10, isMutual:false, scenarioTags:['celebration','adventure'] },
+    { id:'m-t-12', category:'truth', tier:'mild', loveLanguage:'communication', text:'情绪低落的时候，你最喜欢她怎么安慰你？', points:10, isMutual:false, scenarioTags:['cozy'] },
+
+    // === MILD DARES (12) ===
+    { id:'m-d-01', category:'dare', tier:'mild', loveLanguage:'physical_touch', text:'握住她的手，安静地注视对方的眼睛，坚持1分钟。不要说话。', points:20, isMutual:true, scenarioTags:[] },
+    { id:'m-d-02', category:'dare', tier:'mild', loveLanguage:'words_of_affirmation', text:'在纸上（或手机上）写一段给她的情话，然后念出来。', points:20, isMutual:false, scenarioTags:['celebration'] },
+    { id:'m-d-03', category:'dare', tier:'mild', loveLanguage:'words_of_affirmation', text:'告诉她一件你从未对她说过的、真心的赞美。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'m-d-04', category:'dare', tier:'mild', loveLanguage:'quality_time', text:'一起慢慢跳一支舞。如果没有音乐，就哼一首属于你们的歌。', points:20, isMutual:true, scenarioTags:['celebration','cozy'] },
+    { id:'m-d-05', category:'dare', tier:'mild', loveLanguage:'acts_of_service', text:'给对方做2分钟的手部按摩。用你最温柔的方式。', points:20, isMutual:false, scenarioTags:['cozy','relaxed'] },
+    { id:'m-d-06', category:'dare', tier:'mild', loveLanguage:'words_of_affirmation', text:'在她耳边轻声说出三件你对这段关系感激的事。', points:20, isMutual:false, scenarioTags:['deep','celebration'] },
+    { id:'m-d-07', category:'dare', tier:'mild', loveLanguage:'physical_touch', text:'重现你们第一次接吻的场景。那一刻你在想什么？', points:20, isMutual:true, scenarioTags:['first_time','nostalgia'] },
+    { id:'m-d-08', category:'dare', tier:'mild', loveLanguage:'quality_time', text:'一起自拍两张：一张最搞怪的，一张最浪漫的。', points:20, isMutual:true, scenarioTags:['fun'] },
+    { id:'m-d-09', category:'dare', tier:'mild', loveLanguage:'acts_of_service', text:'用手喂对方吃一点小零食。慢慢来。', points:20, isMutual:true, scenarioTags:['cozy'] },
+    { id:'m-d-10', category:'dare', tier:'mild', loveLanguage:'physical_touch', text:'用手指缓缓描摹她手掌的轮廓。观察每一道纹路。', points:20, isMutual:false, scenarioTags:['cozy','relaxed'] },
+    { id:'m-d-11', category:'dare', tier:'mild', loveLanguage:'words_of_affirmation', text:'讲一个她让你无比骄傲的故事。细节越多越好。', points:20, isMutual:false, scenarioTags:['celebration','nostalgia'] },
+    { id:'m-d-12', category:'dare', tier:'mild', loveLanguage:'physical_touch', text:'拥抱对方1分钟。不说话。闭上眼睛。只感受彼此的呼吸和心跳。', points:20, isMutual:true, scenarioTags:['cozy','deep'] },
+
+    // === WARM TRUTHS (12) ===
+    { id:'w-t-01', category:'truth', tier:'warm', loveLanguage:'communication', text:'你心中完美的浪漫夜晚是什么样的？越具体越好。', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-02', category:'truth', tier:'warm', loveLanguage:'communication', text:'她穿什么样的衣服（或某个造型）会让你心跳加速？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-03', category:'truth', tier:'warm', loveLanguage:'communication', text:'在亲密关系上，有什么新的事情你想和她一起尝试？', points:10, isMutual:false, scenarioTags:['adventure'] },
+    { id:'w-t-04', category:'truth', tier:'warm', loveLanguage:'communication', text:'描述一个关于她、让你脸红心跳的梦。', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-05', category:'truth', tier:'warm', loveLanguage:'physical_touch', text:'她身体的哪个部位你最想触碰？想怎么触碰？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-06', category:'truth', tier:'warm', loveLanguage:'communication', text:'她做什么的时候，会让你感到自己最被她渴望？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-07', category:'truth', tier:'warm', loveLanguage:'communication', text:'你最喜欢怎样被"引诱"？她做过什么让你无法抗拒？', points:10, isMutual:false, scenarioTags:['fun'] },
+    { id:'w-t-08', category:'truth', tier:'warm', loveLanguage:'communication', text:'分享一个你一直害羞提起的秘密幻想。', points:10, isMutual:false, scenarioTags:['deep'] },
+    { id:'w-t-09', category:'truth', tier:'warm', loveLanguage:'communication', text:'她的什么非身体特征最让你"上头"？比如声音、眼神、某种表情。', points:10, isMutual:false, scenarioTags:[] },
+    { id:'w-t-10', category:'truth', tier:'warm', loveLanguage:'communication', text:'你觉得你们在什么地方最浪漫地做过？如果还没有，你梦想在哪里？', points:10, isMutual:false, scenarioTags:['adventure','escape'] },
+    { id:'w-t-11', category:'truth', tier:'warm', loveLanguage:'communication', text:'如果能暂停一个亲密时刻，你想永远停留在哪一刻？', points:10, isMutual:false, scenarioTags:['nostalgia'] },
+    { id:'w-t-12', category:'truth', tier:'warm', loveLanguage:'communication', text:'她说哪个词或哪句话会立刻让你进入"状态"？', points:10, isMutual:false, scenarioTags:[] },
+
+    // === WARM DARES (12) ===
+    { id:'w-d-01', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'给对方做一个3分钟的肩颈按摩。用你觉得最舒服的力度。', points:20, isMutual:false, scenarioTags:['cozy','relaxed'] },
+    { id:'w-d-02', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'亲吻她的脖子30秒。慢慢地、轻轻地。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'w-d-03', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'手指穿过她的发间，保持眼神接触，持续1分钟。', points:20, isMutual:false, scenarioTags:['cozy'] },
+    { id:'w-d-04', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'坐在她腿上，凑近她耳边，轻声说你觉得她最美的是什么。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'w-d-05', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'从她的手腕一路轻吻到她的肩膀。每一步都缓慢。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'w-d-06', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'用丝巾或眼罩蒙住她的眼睛。用指尖轻轻触碰她，让她猜是哪里。', points:20, isMutual:true, scenarioTags:['fun','adventure'] },
+    { id:'w-d-07', category:'dare', tier:'warm', loveLanguage:'communication', text:'生动地描述：今晚你想对她做什么。眼神不要离开她。', points:20, isMutual:false, scenarioTags:['deep'] },
+    { id:'w-d-08', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'轮流用手指喂对方吃东西。每次喂的时候直视对方的眼睛。', points:20, isMutual:true, scenarioTags:['fun','cozy'] },
+    { id:'w-d-09', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'一起跳舞——但这次，让你们的身体紧贴着。闭上眼睛。', points:20, isMutual:true, scenarioTags:[] },
+    { id:'w-d-10', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'给她做2分钟的足部按摩。温柔但有力。问她哪里最舒服。', points:20, isMutual:false, scenarioTags:['cozy','relaxed'] },
+    { id:'w-d-11', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'非常缓慢地抚摸她的脸：额头、眉、颧骨、鼻子、嘴唇、下巴。每触一个部位，说出你喜欢它的一个理由。', points:20, isMutual:false, scenarioTags:['deep'] },
+    { id:'w-d-12', category:'dare', tier:'warm', loveLanguage:'physical_touch', text:'脱掉她身上的一件衣物。慢慢地。每次只解一个扣子或拉链。征得同意后再继续。', points:20, isMutual:false, scenarioTags:[] },
+
+    // === HOT TRUTHS (10) ===
+    { id:'h-t-01', category:'truth', tier:'hot', loveLanguage:'communication', text:'你最大胆、最无拘束的幻想是什么？不需要修饰。', points:10, isMutual:false, scenarioTags:['deep'] },
+    { id:'h-t-02', category:'truth', tier:'hot', loveLanguage:'communication', text:'你最想在什么"最冒险的地方"和她亲密？', points:10, isMutual:false, scenarioTags:['adventure','escape'] },
+    { id:'h-t-03', category:'truth', tier:'hot', loveLanguage:'physical_touch', text:'详细描述：此刻你最渴望被怎样触碰。', points:10, isMutual:false, scenarioTags:[] },
+    { id:'h-t-04', category:'truth', tier:'hot', loveLanguage:'communication', text:'你做过最火热的关于她的梦是什么？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'h-t-05', category:'truth', tier:'hot', loveLanguage:'communication', text:'有没有一件你从没试过但极度想尝试的事？是什么？', points:10, isMutual:false, scenarioTags:['adventure'] },
+    { id:'h-t-06', category:'truth', tier:'hot', loveLanguage:'physical_touch', text:'什么样的触碰会让你完完全全失控？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'h-t-07', category:'truth', tier:'hot', loveLanguage:'communication', text:'你什么时候对她的渴望最强烈？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'h-t-08', category:'truth', tier:'hot', loveLanguage:'communication', text:'你最喜欢的姿势是什么？为什么是它？', points:10, isMutual:false, scenarioTags:[] },
+    { id:'h-t-09', category:'truth', tier:'hot', loveLanguage:'communication', text:'什么角色扮演情境你会偷偷想尝试？（放心说，这是安全空间）', points:10, isMutual:false, scenarioTags:['fun','adventure'] },
+    { id:'h-t-10', category:'truth', tier:'hot', loveLanguage:'communication', text:'从头到尾，描述你心目中完美的一次亲密体验。任何细节都可以。', points:10, isMutual:false, scenarioTags:['deep'] },
+
+    // === HOT DARES (10) ===
+    { id:'h-d-01', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'亲吻她脸上的每一个部位，一个一个地。每吻一处轻轻说出它的名字。', points:20, isMutual:false, scenarioTags:['deep'] },
+    { id:'h-d-02', category:'dare', tier:'hot', loveLanguage:'communication', text:'在她耳边用气声说一句你觉得最大胆（但充满爱）的话。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'h-d-03', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'用嘴唇（不是手）帮她脱掉一件衣物。温柔地。', points:20, isMutual:false, scenarioTags:[] },
+    { id:'h-d-04', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'蒙住她的眼睛，然后轻轻引导她的手在你身上移动。不用任何语言。', points:20, isMutual:true, scenarioTags:['adventure'] },
+    { id:'h-d-05', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'给她做3分钟的背部按摩。偶尔也用嘴唇代替手指。', points:20, isMutual:false, scenarioTags:['cozy'] },
+    { id:'h-d-06', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'用手指在她皮肤上写英文字母，用嘴唇也行。让她来猜是什么字母。', points:20, isMutual:true, scenarioTags:['fun'] },
+    { id:'h-d-07', category:'dare', tier:'hot', loveLanguage:'communication', text:'面对面坐着，膝盖碰膝盖。保持眼神接触。轮流说出一个你认为她不知道的、关于你的秘密欲望。', points:20, isMutual:true, scenarioTags:['deep'] },
+    { id:'h-d-08', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'放一首歌。用你身体的任何方式跟随音乐舞动，让她看着你。然后换她来。不准害羞。', points:20, isMutual:true, scenarioTags:['fun'] },
+    { id:'h-d-09', category:'dare', tier:'hot', loveLanguage:'physical_touch', text:'接吻整整1分钟。不间断。变换轻重缓急。感受每一个节奏的变化。', points:20, isMutual:true, scenarioTags:[] },
+    { id:'h-d-10', category:'dare', tier:'hot', loveLanguage:'communication', text:'一起深呼吸。呼气的时候，说出你此刻最渴望她对你做的一件事。直接说。', points:20, isMutual:true, scenarioTags:['deep'] },
+  ];
+
+  // ==========================================================
+  // STATE MANAGER
+  // ==========================================================
+  const State = {
+    _data: null,
+    _timerId: null,
+
+    createDefault() {
+      return {
+        currentScreen: 'welcome',
+        players: [
+          { id:'p1', name:'', avatar:'👸', personality:[], color:'#FFB6C1' },
+          { id:'p2', name:'', avatar:'🎨', personality:[], color:'#DDA0DD' }
+        ],
+        scenario: null,
+        activeTiers: [],
+        settings: { musicEnabled:true, sfxEnabled:true, timerEnabled:false, timerDuration:60, tier3UnlockRequired:false, tier3UnlockTurnCount:10 },
+        currentPlayerIndex: 0,
+        turnCount: 0,
+        usedCardIds: [],
+        scores: [0, 0],
+        currentCard: null,
+        isCardRevealed: false,
+        sessionHistory: [],
+        wheelSpinsRemaining: 0,
+        gamePhase: 'waiting_draw',
+        customCards: [],
+        customScenarios: [],
+        lastSavedAt: null,
+        _freeSkipAvailable: false,
+        _bonusTurnPending: false,
+        partnerChoiceCategory: null,
+      };
+    },
+
+    init() {
+      const saved = Storage.load('gameState');
+      if (saved) {
+        this._data = { ...this.createDefault(), ...saved };
+        if (!this._data.players) this._data.players = this.createDefault().players;
+        if (!this._data.settings) this._data.settings = this.createDefault().settings;
+        if (!this._data.customCards) this._data.customCards = [];
+        if (!this._data.customScenarios) this._data.customScenarios = [];
+        if (!this._data.scores) this._data.scores = [0, 0];
+        if (!this._data.sessionHistory) this._data.sessionHistory = [];
+      } else {
+        this._data = this.createDefault();
+      }
+    },
+
+    get currentPlayer() { return this._data.players[this._data.currentPlayerIndex]; },
+    get otherPlayer() { return this._data.players[1 - this._data.currentPlayerIndex]; },
+
+    save() {
+      this._data.lastSavedAt = Date.now();
+      Storage.save('gameState', this._data);
+    },
+
+    setScreen(s) { this._data.currentScreen = s; this.save(); },
+    setPlayer(id, updates) {
+      const p = this._data.players.find(p => p.id === id);
+      if (p) Object.assign(p, updates);
+      this.save();
+    },
+    setScenario(s) { this._data.scenario = s; this.save(); },
+    toggleTier(t) {
+      const idx = this._data.activeTiers.indexOf(t);
+      if (idx >= 0) this._data.activeTiers.splice(idx, 1);
+      else this._data.activeTiers.push(t);
+      this.save();
+    },
+    updateSetting(key, val) { this._data.settings[key] = val; this.save(); },
+  };
+
+  // ==========================================================
+  // STORAGE MODULE
+  // ==========================================================
+  const Storage = {
+    save(key, data) {
+      try { localStorage.setItem('lovegame_' + key, JSON.stringify(data)); }
+      catch(e) { UI.showToast('存储空间不足，无法保存', 'warning'); }
+    },
+    load(key) {
+      try { const r = localStorage.getItem('lovegame_' + key); return r ? JSON.parse(r) : null; }
+      catch(e) { return null; }
+    },
+    clearAll() {
+      ['gameState','totalTurns','tier3Unlocked'].forEach(k => localStorage.removeItem('lovegame_' + k));
+    },
+  };
+
+  // ==========================================================
+  // AUDIO MODULE (Web Audio API)
+  // ==========================================================
+  const Audio = {
+    ctx: null, masterGain: null, isMusicPlaying: false, musicTimeoutId: null,
+
+    init() {
+      if (this.ctx) return;
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = 0.12;
+      this.masterGain.connect(this.ctx.destination);
+    },
+
+    ensureCtx() {
+      if (!this.ctx) this.init();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    },
+
+    playNote(freq, startTime, duration, gainVal = 0.25, type = 'sine') {
+      if (!this.ctx) return;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0, startTime);
+      gain.gain.linearRampToValueAtTime(gainVal, startTime + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain).connect(this.masterGain);
+      osc.start(startTime); osc.stop(startTime + duration + 0.03);
+    },
+
+    playSFX(type) {
+      if (!State._data.settings.sfxEnabled) return;
+      this.ensureCtx();
+      const t = this.ctx.currentTime;
+      switch(type) {
+        case 'cardFlip':
+          this.playNote(523, t, 0.12, 0.2);
+          setTimeout(() => this.playNote(659, this.ctx.currentTime, 0.12, 0.2), 80);
+          break;
+        case 'points':
+          [523, 659, 784].forEach((f, i) => setTimeout(() => this.playNote(f, this.ctx.currentTime, 0.18, 0.22), i*100));
+          break;
+        case 'turnChange':
+          this.playNote(440, t, 0.4, 0.12);
+          break;
+        case 'wheelTick':
+          this.playNote(200, t, 0.04, 0.3, 'square');
+          break;
+        case 'wheelResult':
+          [523, 659, 784, 1047].forEach(f => this.playNote(f, t, 0.5, 0.18));
+          break;
+        case 'buttonClick':
+          this.playNote(600, t, 0.06, 0.2);
+          break;
+      }
+    },
+
+    startMusic() {
+      if (!State._data.settings.musicEnabled || this.isMusicPlaying) return;
+      this.ensureCtx(); this.isMusicPlaying = true;
+      const NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+      const playLoop = () => {
+        if (!this.isMusicPlaying) return;
+        const note = NOTES[Math.floor(Math.random() * NOTES.length)];
+        const dur = 0.6 + Math.random() * 0.6;
+        this.playNote(note, this.ctx.currentTime, dur, 0.1);
+        this.musicTimeoutId = setTimeout(playLoop, 700 + Math.random() * 500);
+      };
+      playLoop();
+    },
+
+    stopMusic() {
+      this.isMusicPlaying = false;
+      if (this.musicTimeoutId) { clearTimeout(this.musicTimeoutId); this.musicTimeoutId = null; }
+    },
+
+    toggleMusic() {
+      State._data.settings.musicEnabled = !State._data.settings.musicEnabled;
+      State.save();
+      if (State._data.settings.musicEnabled) this.startMusic();
+      else this.stopMusic();
+    },
+  };
+
+  // ==========================================================
+  // PARTICLE SYSTEM
+  // ==========================================================
+  const Particles = {
+    canvas: null, ctx: null, particles: [], MAX: 70, animId: null, isRunning: false,
+
+    init() {
+      this.canvas = document.getElementById('particle-canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.MAX = window.innerWidth < 768 ? 50 : 70;
+      for (let i = 0; i < this.MAX; i++) this.particles.push(this.create(true));
+      this.start();
+    },
+
+    resize() {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+    },
+
+    create(randomY) {
+      return {
+        x: Math.random() * (this.canvas?.width || 800),
+        y: randomY ? Math.random() * (this.canvas?.height || 600) : (this.canvas?.height || 600) + 20,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -(Math.random() * 0.4 + 0.2),
+        size: Math.random() * 12 + 6,
+        opacity: Math.random() * 0.4 + 0.15,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.015,
+        isHeart: Math.random() > 0.55,
+        life: 1,
+        decay: Math.random() * 0.0008 + 0.0004,
+      };
+    },
+
+    recycle(p) {
+      const cw = this.canvas?.width || 800, ch = this.canvas?.height || 600;
+      p.x = Math.random() * cw; p.y = ch + 20;
+      p.vx = (Math.random() - 0.5) * 0.6; p.vy = -(Math.random() * 0.4 + 0.2);
+      p.size = Math.random() * 12 + 6; p.opacity = Math.random() * 0.4 + 0.15;
+      p.rot = Math.random() * Math.PI * 2; p.rotSpeed = (Math.random() - 0.5) * 0.015;
+      p.isHeart = Math.random() > 0.55; p.life = 1; p.decay = Math.random() * 0.0008 + 0.0004;
+    },
+
+    drawHeart(ctx, x, y, s) {
+      ctx.beginPath();
+      const sc = s / 14;
+      for (let t = 0; t < Math.PI * 2; t += 0.08) {
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+        ctx.lineTo(x + hx * sc, y - hy * sc);
+      }
+      ctx.closePath(); ctx.fill();
+    },
+
+    drawPetal(ctx, x, y, s, rot) {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.beginPath(); ctx.ellipse(0, 0, s * 0.45, s * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.restore();
+    },
+
+    update() {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      for (const p of this.particles) {
+        p.x += p.vx; p.y += p.vy; p.rot += p.rotSpeed; p.life -= p.decay;
+        if (p.y < -60 || p.x < -60 || p.x > this.canvas.width + 60 || p.life <= 0) this.recycle(p);
+        this.ctx.save();
+        this.ctx.globalAlpha = p.opacity * Math.max(0, p.life);
+        if (p.isHeart) {
+          this.ctx.fillStyle = `rgba(255, 182, 193, ${this.ctx.globalAlpha})`;
+          this.drawHeart(this.ctx, p.x, p.y, p.size);
+        } else {
+          this.ctx.fillStyle = `rgba(221, 160, 221, ${this.ctx.globalAlpha})`;
+          this.drawPetal(this.ctx, p.x, p.y, p.size, p.rot);
+        }
+        this.ctx.restore();
+      }
+      this.animId = requestAnimationFrame(() => this.update());
+    },
+
+    start() { if (!this.isRunning) { this.isRunning = true; this.update(); } },
+  };
+
+  // ==========================================================
+  // UI UTILITIES
+  // ==========================================================
+  const UI = {
+    navigateTo(screen) {
+      document.querySelectorAll('.screen').forEach(s => { s.classList.remove('active'); s.classList.add('hidden'); });
+      const target = document.getElementById('screen-' + screen);
+      if (target) { target.classList.remove('hidden'); void target.offsetWidth; target.classList.add('active'); }
+      State.setScreen(screen);
+
+      // Per-screen on-enter
+      if (screen === 'characters') CharacterScreen.render();
+      if (screen === 'scenario') ScenarioScreen.render();
+      if (screen === 'tiers') TierScreen.render();
+      if (screen === 'gameplay') GameplayScreen.render();
+      if (screen === 'settings') SettingsScreen.render();
+      if (screen === 'history') HistoryScreen.render();
+      if (screen === 'welcome') WelcomeScreen.render();
+    },
+
+    showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast toast-' + type;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => { if (toast.parentNode) toast.remove(); }, 3000);
+    },
+
+    showModal(title, contentHtml, onSave, saveLabel = '保存') {
+      const overlay = document.getElementById('modal-overlay');
+      const content = document.getElementById('modal-content');
+      content.innerHTML = '<h3>' + title + '</h3>' + contentHtml +
+        '<div class="modal-actions"><button class="btn btn-secondary btn-small" data-action="close-modal">取消</button>' +
+        '<button class="btn btn-primary btn-small" id="btn-modal-save">' + saveLabel + '</button></div>';
+      overlay.classList.remove('hidden');
+      document.getElementById('btn-modal-save').addEventListener('click', () => {
+        const result = onSave(content);
+        if (result !== false) overlay.classList.add('hidden');
+      });
+      overlay.querySelector('[data-action="close-modal"]').addEventListener('click', () => overlay.classList.add('hidden'));
+      overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.add('hidden'); });
+    },
+
+    hideModal() { document.getElementById('modal-overlay').classList.add('hidden'); },
+  };
+
+  // ==========================================================
+  // FLOATING HEARTS (CSS-animated background)
+  // ==========================================================
+  function createFloatingHearts() {
+    const container = document.getElementById('floating-hearts');
+    const emojis = ['💕', '💗', '💖', '🌸', '✨', '💝', '🫧', '🌷'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('span');
+      el.className = 'floating-heart';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.setProperty('--duration', (8 + Math.random() * 14) + 's');
+      el.style.setProperty('--delay', (Math.random() * 15) + 's');
+      el.style.setProperty('--size', (1 + Math.random() * 1.8) + 'rem');
+      el.style.left = (Math.random() * 100) + '%';
+      container.appendChild(el);
+    }
+  }
+
+  // ==========================================================
+  // SCREEN CONTROLLERS
+  // ==========================================================
+
+  const WelcomeScreen = {
+    render() {
+      const hasSaved = !!Storage.load('gameState');
+      const btnContinue = document.getElementById('btn-continue');
+      if (hasSaved) btnContinue.classList.remove('hidden');
+      else btnContinue.classList.add('hidden');
+    },
+  };
+
+  const CharacterScreen = {
+    render() {
+      document.querySelectorAll('[data-player]').forEach(panel => {
+        const pid = panel.dataset.player;
+        const player = State._data.players.find(p => p.id === pid);
+        if (!player) return;
+
+        // Name input
+        const nameInput = panel.querySelector('input[data-field="name"]');
+        if (nameInput) nameInput.value = player.name;
+
+        // Avatars
+        const avatarGrid = panel.querySelector('.avatar-grid');
+        avatarGrid.innerHTML = AVATARS.map(a =>
+          '<button class="avatar-option' + (a === player.avatar ? ' selected' : '') +
+          '" data-action="select-avatar" data-player="' + pid + '" data-value="' + a + '">' + a + '</button>'
+        ).join('');
+
+        // Personality tags
+        const tagsRow = panel.querySelector('.tags-row');
+        tagsRow.innerHTML = PERSONALITY_TAGS.map(t =>
+          '<button class="tag-option' + (player.personality.includes(t) ? ' selected' : '') +
+          '" data-action="toggle-personality" data-player="' + pid + '" data-value="' + t + '">' + t + '</button>'
+        ).join('');
+
+        // Color swatches
+        const colorsRow = panel.querySelector('.color-swatches');
+        colorsRow.innerHTML = COLORS.map(c =>
+          '<div class="color-swatch' + (c.hex === player.color ? ' selected' : '') +
+          '" data-action="select-color" data-player="' + pid + '" data-value="' + c.hex +
+          '" style="background:' + c.hex + ';color:' + c.hex + ';"></div>'
+        ).join('');
+      });
+    },
+
+    selectAvatar(el) {
+      const pid = el.dataset.player;
+      const panel = document.querySelector('[data-player="' + pid + '"]');
+      panel.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+      el.classList.add('selected');
+      State.setPlayer(pid, { avatar: el.dataset.value });
+    },
+
+    togglePersonality(el) {
+      const pid = el.dataset.player;
+      const player = State._data.players.find(p => p.id === pid);
+      const tag = el.dataset.value;
+      const idx = player.personality.indexOf(tag);
+      if (idx >= 0) player.personality.splice(idx, 1);
+      else if (player.personality.length < 3) player.personality.push(tag);
+      else { UI.showToast('最多选择3个标签哦~', 'warning'); return; }
+      el.classList.toggle('selected');
+      State.setPlayer(pid, { personality: player.personality });
+    },
+
+    selectColor(el) {
+      const pid = el.dataset.player;
+      const panel = document.querySelector('[data-player="' + pid + '"]');
+      panel.querySelectorAll('.color-swatch').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      State.setPlayer(pid, { color: el.dataset.value });
+    },
+  };
+
+  const ScenarioScreen = {
+    render() {
+      const grid = document.getElementById('scenario-grid');
+      const allScenarios = [...SCENARIOS, ...State._data.customScenarios];
+      grid.innerHTML = allScenarios.map(s =>
+        '<div class="scenario-card' + (State._data.scenario?.id === s.id ? ' selected' : '') +
+        '" data-action="select-scenario" data-id="' + s.id + '">' +
+        '<div class="sc-icon">' + s.icon + '</div>' +
+        '<div class="sc-name">' + s.name + '</div>' +
+        '<div class="sc-desc">' + s.desc + '</div>' +
+        '<div class="sc-mood">' + s.mood + '</div></div>'
+      ).join('');
+    },
+
+    select(el) {
+      document.querySelectorAll('.scenario-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      const allScenarios = [...SCENARIOS, ...State._data.customScenarios];
+      const sc = allScenarios.find(s => s.id === el.dataset.id);
+      State.setScenario(sc);
+    },
+
+    showCreateModal() {
+      UI.showModal('➕ 创建自定义场景',
+        '<input type="text" id="sc-name" placeholder="场景名称" maxlength="20">' +
+        '<input type="text" id="sc-desc" placeholder="场景描述" maxlength="50">' +
+        '<select id="sc-mood"><option value="浪漫">浪漫</option><option value="亲密">亲密</option><option value="俏皮">俏皮</option><option value="冒险">冒险</option></select>',
+        (content) => {
+          const name = content.querySelector('#sc-name').value.trim();
+          const desc = content.querySelector('#sc-desc').value.trim();
+          const mood = content.querySelector('#sc-mood').value;
+          if (!name) { UI.showToast('请输入场景名称', 'warning'); return false; }
+          const sc = { id:'custom-' + Date.now(), name, desc: desc || '自定义场景', mood, icon:'📝', tags:[], isCustom:true };
+          State._data.customScenarios.push(sc);
+          State.save();
+          ScenarioScreen.render();
+          UI.showToast('场景已创建！', 'success');
+        });
+    },
+  };
+
+  const TierScreen = {
+    render() {
+      const grid = document.getElementById('tiers-grid');
+      const totalTurns = Storage.load('totalTurns') || 0;
+      const tier3Unlocked = !State._data.settings.tier3UnlockRequired || Storage.load('tier3Unlocked') ||
+        totalTurns >= State._data.settings.tier3UnlockTurnCount;
+      const tiers = [
+        { id:'mild', name:'💕 温馨', desc:'甜蜜问答、温柔触碰、真心告白。让爱在轻声细语中流动。', cls:'tier-1' },
+        { id:'warm', name:'🔥 热情', desc:'更深层的渴望、更大胆的行动、更滚烫的心跳。', cls:'tier-2' },
+        { id:'hot', name:'🌶️ 火热', desc:'毫不设防的亲密、大胆的冒险、燃烧的欲望。', cls:'tier-3', locked:!tier3Unlocked },
+      ];
+      grid.innerHTML = tiers.map(t =>
+        '<div class="tier-card ' + t.cls +
+        (State._data.activeTiers.includes(t.id) ? ' selected' : '') +
+        (t.locked ? ' locked' : '') +
+        '" data-action="toggle-tier" data-tier="' + t.id + '"' + (t.locked ? ' data-locked="1"' : '') + '>' +
+        '<div class="tier-icon">' + (t.id === 'mild' ? '💕' : t.id === 'warm' ? '🔥' : '🌶️') + '</div>' +
+        '<div class="tier-info"><div class="tier-name">' + t.name + '</div><div class="tier-desc">' + t.desc + '</div></div>' +
+        '<div class="tier-check">✅</div></div>'
+      ).join('');
+    },
+
+    toggle(el) {
+      if (el.dataset.locked === '1') {
+        UI.showToast('🔒 需要累计' + State._data.settings.tier3UnlockTurnCount + '回合才能解锁哦~', 'info');
+        return;
+      }
+      const tier = el.dataset.tier;
+      State.toggleTier(tier);
+      el.classList.toggle('selected');
+    },
+  };
+
+  // ==========================================================
+  // GAME ENGINE
+  // ==========================================================
+  const GameEngine = {
+    start() {
+      if (State._data.activeTiers.length === 0) { UI.showToast('请至少选择一个互动等级！', 'warning'); return; }
+      const p1 = State._data.players[0], p2 = State._data.players[1];
+      if (!p1.name.trim() || !p2.name.trim()) { UI.showToast('请为双方都设置名字~', 'warning'); UI.navigateTo('characters'); return; }
+
+      State._data.turnCount = 0;
+      State._data.usedCardIds = [];
+      State._data.scores = [0, 0];
+      State._data.currentCard = null;
+      State._data.isCardRevealed = false;
+      State._data.sessionHistory = [];
+      State._data.wheelSpinsRemaining = 0;
+      State._data.gamePhase = 'waiting_draw';
+      State._data.currentPlayerIndex = 0;
+      State._data._freeSkipAvailable = false;
+      State._data._bonusTurnPending = false;
+      State._data.partnerChoiceCategory = null;
+      State.save();
+      UI.navigateTo('gameplay');
+      if (State._data.settings.musicEnabled) Audio.startMusic();
+    },
+
+    getAvailableCards() {
+      let all = [...CARD_DATABASE, ...State._data.customCards];
+      all = all.filter(c => State._data.activeTiers.includes(c.tier));
+      const unused = all.filter(c => !State._data.usedCardIds.includes(c.id));
+
+      // Partner choice filter
+      if (State._data.partnerChoiceCategory) {
+        const filtered = unused.filter(c => c.category === State._data.partnerChoiceCategory);
+        State._data.partnerChoiceCategory = null;
+        if (filtered.length > 0) return filtered;
+      }
+
+      // Scenario bias
+      const sc = State._data.scenario;
+      if (sc && sc.tags && sc.tags.length > 0) {
+        const tagged = unused.filter(c => c.scenarioTags.some(t => sc.tags.includes(t)));
+        const universal = unused.filter(c => c.scenarioTags.length === 0);
+        if (Math.random() < 0.65 && tagged.length > 0) return tagged;
+        if (universal.length > 0) return universal;
+      }
+      return unused;
+    },
+
+    drawCard() {
+      if (State._data.gamePhase !== 'waiting_draw') return;
+      let available = this.getAvailableCards();
+      if (available.length === 0) { State._data.usedCardIds = []; available = this.getAvailableCards(); }
+      if (available.length === 0) { UI.showToast('没有可用的卡牌，请检查等级选择', 'warning'); return; }
+
+      const card = available[Math.floor(Math.random() * available.length)];
+      State._data.currentCard = card;
+      State._data.isCardRevealed = false;
+      State._data.gamePhase = 'card_revealed';
+      GameplayScreen.renderCard(card);
+      Audio.playSFX('cardFlip');
+
+      setTimeout(() => {
+        document.getElementById('card-inner').classList.add('is-flipped');
+        State._data.isCardRevealed = true;
+        GameplayScreen.updateButtons();
+
+        if (card.category === 'dare' && State._data.settings.timerEnabled) {
+          GameplayScreen.startTimer(State._data.settings.timerDuration);
+        }
+      }, 350);
+    },
+
+    completeCard() {
+      if (State._data.gamePhase !== 'card_revealed') return;
+      const card = State._data.currentCard;
+      const mult = { mild:1, warm:1.5, hot:2 }[card.tier] || 1;
+      const points = Math.round(card.points * mult * (card.isMutual ? 1.5 : 1));
+      State._data.scores[State._data.currentPlayerIndex] += points;
+
+      State._data.sessionHistory.push({
+        turnNumber: State._data.turnCount + 1, timestamp: Date.now(),
+        playerName: State.currentPlayer.name, playerId: State.currentPlayer.id,
+        cardText: card.text, cardCategory: card.category, cardTier: card.tier,
+        pointsEarned: points, completed: true,
+      });
+
+      Audio.playSFX('points');
+      UI.showToast('+' + points + ' 分！', 'success');
+      GameplayScreen.stopTimer();
+      this.advanceTurn(card.id);
+    },
+
+    skipCard() {
+      if (State._data.gamePhase !== 'card_revealed') return;
+      const card = State._data.currentCard;
+
+      if (State._data._freeSkipAvailable) {
+        State._data._freeSkipAvailable = false;
+        UI.showToast('使用免费跳过！（无惩罚）', 'info');
+      }
+
+      State._data.sessionHistory.push({
+        turnNumber: State._data.turnCount + 1, timestamp: Date.now(),
+        playerName: State.currentPlayer.name, playerId: State.currentPlayer.id,
+        cardText: card.text, cardCategory: card.category, cardTier: card.tier,
+        pointsEarned: 0, completed: false,
+      });
+
+      GameplayScreen.stopTimer();
+      this.advanceTurn(card.id);
+    },
+
+    advanceTurn(cardId) {
+      State._data.usedCardIds.push(cardId);
+      State._data.turnCount++;
+      if (State._data.turnCount % 5 === 0) {
+        State._data.wheelSpinsRemaining++;
+        UI.showToast('🎡 获得一次幸运转盘机会！', 'special');
+      }
+
+      // Tier 3 unlock check
+      if (State._data.settings.tier3UnlockRequired && !Storage.load('tier3Unlocked')) {
+        const total = (Storage.load('totalTurns') || 0) + State._data.turnCount;
+        if (total >= State._data.settings.tier3UnlockTurnCount) {
+          Storage.save('tier3Unlocked', true);
+          UI.showToast('🔓 🌶️火热等级已解锁！重新选择等级即可使用~', 'special');
+        }
+      }
+
+      document.getElementById('card-inner').classList.remove('is-flipped');
+
+      if (State._data._bonusTurnPending) {
+        State._data._bonusTurnPending = false;
+        UI.showToast('🎁 奖励回合！还是你的轮次~', 'special');
+      } else {
+        State._data.currentPlayerIndex = 1 - State._data.currentPlayerIndex;
+      }
+
+      State._data.currentCard = null;
+      State._data.isCardRevealed = false;
+      State._data.gamePhase = 'waiting_draw';
+      Audio.playSFX('turnChange');
+      State.save();
+      GameplayScreen.render();
+    },
+
+    endGame() {
+      if (!confirm('确定要结束当前游戏吗？随时可以开始新的哦~')) return;
+      // Save total turns
+      const prev = Storage.load('totalTurns') || 0;
+      Storage.save('totalTurns', prev + State._data.turnCount);
+      Audio.stopMusic();
+      State._data.gamePhase = 'game_over';
+      GameplayScreen.showGameOver();
+      State.save();
+    },
+
+    loadGame() {
+      const saved = Storage.load('gameState');
+      if (!saved) return false;
+      State._data = { ...State.createDefault(), ...saved };
+      if (!State._data.players) State._data.players = State.createDefault().players;
+      if (!State._data.customCards) State._data.customCards = [];
+      if (!State._data.customScenarios) State._data.customScenarios = [];
+      return true;
+    },
+  };
+
+  // ==========================================================
+  // GAMEPLAY SCREEN
+  // ==========================================================
+  const GameplayScreen = {
+    timerId: null, timerSeconds: 0,
+
+    render() {
+      // Restore normal game elements (in case game-over overlay was shown)
+      document.getElementById('card-container').classList.remove('hidden');
+      document.getElementById('timer-display').classList.add('hidden');
+      document.getElementById('game-actions').classList.remove('hidden');
+      document.getElementById('game-over-overlay').classList.add('hidden');
+      document.getElementById('game-over-actions').classList.add('hidden');
+      document.getElementById('wheel-section').classList.add('hidden');
+      this.stopTimer();
+
+      // Update header
+      const header = document.getElementById('game-header');
+      const p1 = State._data.players[0], p2 = State._data.players[1];
+      const cp = State.currentPlayer;
+      header.innerHTML =
+        '<div class="player-info"><div class="pi-avatar">' + p1.avatar + '</div>' +
+        '<div class="pi-name" style="color:' + p1.color + '">' + (p1.name || '玩家一') + '</div>' +
+        '<div class="pi-score">' + State._data.scores[0] + '</div></div>' +
+        '<div class="turn-indicator ' + cp.id + '">' + (cp.id === 'p1' ? '◀' : '▶') + ' 💝 ' + (cp.id === 'p2' ? '◀' : '▶') + '</div>' +
+        '<div class="player-info"><div class="pi-avatar">' + p2.avatar + '</div>' +
+        '<div class="pi-name" style="color:' + p2.color + '">' + (p2.name || '玩家二') + '</div>' +
+        '<div class="pi-score">' + State._data.scores[1] + '</div></div>' +
+        '<div class="round-badge">🃏 第' + (State._data.turnCount + 1) + '轮</div>';
+
+      // Reset card
+      const cardInner = document.getElementById('card-inner');
+      cardInner.classList.remove('is-flipped');
+      document.getElementById('card-front').innerHTML = '<div class="deck-icon">🃏</div><div class="deck-label">' + cp.name + ' 来抽卡吧</div>';
+
+      this.updateButtons();
+      document.getElementById('wheel-spins').textContent = State._data.wheelSpinsRemaining;
+    },
+
+    renderCard(card) {
+      document.getElementById('cb-badge').textContent = card.category === 'truth' ? '💬 真心话' : '⚡ 大冒险';
+      document.getElementById('cb-badge').className = 'cb-badge ' + (card.category === 'truth' ? 'badge-truth' : 'badge-dare');
+      const tierNames = { mild:'💕 温馨', warm:'🔥 热情', hot:'🌶️ 火热' };
+      document.getElementById('cb-tier').textContent = tierNames[card.tier] || '';
+      document.getElementById('cb-text').textContent = card.text;
+      const langNames = { communication:'🗣️ 沟通', physical_touch:'🤲 触碰', quality_time:'⏳ 陪伴', acts_of_service:'🎁 行动', words_of_affirmation:'💌 言语' };
+      document.getElementById('cb-tags').textContent = (langNames[card.loveLanguage] || '') + (card.isMutual ? ' · 👩‍❤️‍👩 双向' : '');
+      document.getElementById('cb-points').textContent = '⭐ ' + card.points + ' 分';
+    },
+
+    updateButtons() {
+      const btnDraw = document.getElementById('btn-draw');
+      const btnComplete = document.getElementById('btn-complete');
+      const btnSkip = document.getElementById('btn-skip');
+      const btnWheel = document.getElementById('btn-wheel');
+      const wheelSpins = document.getElementById('wheel-spins');
+
+      if (State._data.gamePhase === 'waiting_draw') {
+        btnDraw.classList.remove('hidden');
+        btnComplete.classList.add('hidden');
+        btnSkip.classList.add('hidden');
+      } else if (State._data.gamePhase === 'card_revealed') {
+        btnDraw.classList.add('hidden');
+        btnComplete.classList.remove('hidden');
+        btnSkip.classList.remove('hidden');
+      }
+
+      if (State._data.wheelSpinsRemaining > 0 && State._data.gamePhase === 'waiting_draw') {
+        btnWheel.classList.remove('hidden');
+      } else {
+        btnWheel.classList.add('hidden');
+      }
+      wheelSpins.textContent = State._data.wheelSpinsRemaining;
+    },
+
+    startTimer(seconds) {
+      this.timerSeconds = seconds;
+      const display = document.getElementById('timer-display');
+      display.classList.remove('hidden', 'warning');
+      display.textContent = '⏱️ ' + this.timerSeconds + 's';
+      this.stopTimer();
+      this.timerId = setInterval(() => {
+        this.timerSeconds--;
+        display.textContent = '⏱️ ' + this.timerSeconds + 's';
+        if (this.timerSeconds <= 10) display.classList.add('warning');
+        if (this.timerSeconds <= 0) {
+          this.stopTimer();
+          display.classList.add('hidden');
+          UI.showToast('时间到！你想怎么处理呢~', 'info');
+        }
+      }, 1000);
+    },
+
+    stopTimer() {
+      if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+      document.getElementById('timer-display').classList.add('hidden');
+    },
+
+    showPartnerChoice() {
+      UI.showModal("伴侣选择", '<p>让你的伴侣为你选择下一张卡的类型：</p>',
+        () => { /* handled by buttons */ }, '关闭');
+      const modalContent = document.getElementById('modal-content');
+      // Insert choice buttons before modal-actions
+      const actionsDiv = modalContent.querySelector('.modal-actions');
+      const choiceDiv = document.createElement('div');
+      choiceDiv.style.cssText = 'display:flex;gap:10px;justify-content:center;';
+      choiceDiv.innerHTML =
+        '<button class="btn btn-secondary btn-small" id="choice-truth">💬 真心话</button>' +
+        '<button class="btn btn-secondary btn-small" id="choice-dare">⚡ 大冒险</button>';
+      modalContent.insertBefore(choiceDiv, actionsDiv);
+
+      document.getElementById('choice-truth').addEventListener('click', () => {
+        State._data.partnerChoiceCategory = 'truth';
+        UI.hideModal();
+        UI.showToast('下一张将是真心话！', 'info');
+      });
+      document.getElementById('choice-dare').addEventListener('click', () => {
+        State._data.partnerChoiceCategory = 'dare';
+        UI.hideModal();
+        UI.showToast('下一张将是大冒险！', 'info');
+      });
+    },
+
+    showAddCardModal() {
+      UI.showModal('➕ 添加自定义卡牌',
+        '<select id="cc-category"><option value="truth">💬 真心话</option><option value="dare">⚡ 大冒险</option></select>' +
+        '<select id="cc-tier"><option value="mild">💕 温馨</option><option value="warm">🔥 热情</option><option value="hot">🌶️ 火热</option></select>' +
+        '<textarea id="cc-text" placeholder="卡牌内容..."></textarea>',
+        (content) => {
+          const cat = content.querySelector('#cc-category').value;
+          const tier = content.querySelector('#cc-tier').value;
+          const text = content.querySelector('#cc-text').value.trim();
+          if (!text) { UI.showToast('请输入卡牌内容', 'warning'); return false; }
+          State._data.customCards.push({
+            id:'custom-' + Date.now(), category:cat, tier:tier, loveLanguage:'communication',
+            text:text, points:cat==='truth'?10:20, isMutual:false, scenarioTags:[],
+            isCustom:true, createdAt:Date.now(),
+          });
+          State.save();
+          UI.showToast('自定义卡牌已添加！', 'success');
+        });
+    },
+
+    showGameOver() {
+      // Hide normal game elements, show overlay instead of destroying DOM
+      document.getElementById('card-container').classList.add('hidden');
+      document.getElementById('timer-display').classList.add('hidden');
+      document.getElementById('game-actions').classList.add('hidden');
+      document.getElementById('wheel-section').classList.add('hidden');
+      this.stopTimer();
+
+      const p1 = State._data.players[0], p2 = State._data.players[1];
+      const s1 = State._data.scores[0], s2 = State._data.scores[1];
+      let winnerHtml = '';
+      if (s1 > s2) winnerHtml = '<div class="winner">🏆 ' + p1.name + ' 以 ' + s1 + ' 分获胜！</div>';
+      else if (s2 > s1) winnerHtml = '<div class="winner">🏆 ' + p2.name + ' 以 ' + s2 + ' 分获胜！</div>';
+      else winnerHtml = '<div class="winner">💝 平局！你们都是赢家~</div>';
+
+      const overlay = document.getElementById('game-over-overlay');
+      overlay.innerHTML =
+        '<div class="game-over-card">' +
+        '<h2>✨ 今晚的游戏结束啦 ✨</h2>' +
+        '<div class="summary-stats">' +
+        '<div>' + p1.avatar + ' ' + p1.name + '：<strong>' + s1 + '</strong> 分</div>' +
+        '<div>' + p2.avatar + ' ' + p2.name + '：<strong>' + s2 + '</strong> 分</div>' +
+        '<div>总回合数：<strong>' + State._data.turnCount + '</strong></div>' +
+        '<div>完成：<strong>' + State._data.sessionHistory.filter(h => h.completed).length + '</strong> | ' +
+        '跳过：<strong>' + State._data.sessionHistory.filter(h => !h.completed).length + '</strong></div>' +
+        '</div>' + winnerHtml + '</div>';
+      overlay.classList.remove('hidden');
+
+      // Game-over action buttons
+      const goActions = document.getElementById('game-over-actions');
+      goActions.innerHTML =
+        '<button class="btn btn-gold" data-action="restart-game">🔄 再来一局（保留设置）</button>' +
+        '<button class="btn btn-primary" data-action="go-characters">👩‍❤️‍👩 重新设定角色</button>' +
+        '<button class="btn btn-secondary" data-action="go-welcome">🏠 返回主页</button>';
+      goActions.classList.remove('hidden');
+    },
+  };
+
+  // ==========================================================
+  // WHEEL OF FORTUNE
+  // ==========================================================
+  const Wheel = {
+    canvas: null, ctx: null,
+    segments: [
+      { label:'双倍积分', color:'#FFB6C1', action:'double' },
+      { label:'神秘卡片', color:'#DDA0DD', action:'mystery' },
+      { label:'伴侣选择', color:'#FFC0CB', action:'partner_choice' },
+      { label:'免费跳过', color:'#E6E6FA', action:'free_skip' },
+      { label:'额外回合', color:'#FFD700', action:'bonus_turn' },
+      { label:'爱心便签', color:'#FF69B4', action:'add_card' },
+      { label:'偷取积分', color:'#C41E3A', action:'steal' },
+      { label:'无事发生', color:'#9370DB', action:'nothing' },
+    ],
+    isSpinning: false, currentAngle: 0,
+
+    init() {
+      this.canvas = document.getElementById('wheel-canvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.draw(0);
+    },
+
+    draw(angle) {
+      const ctx = this.ctx, cx = 140, cy = 140, r = 130;
+      const arc = (2 * Math.PI) / this.segments.length;
+      ctx.clearRect(0, 0, 280, 280);
+
+      this.segments.forEach((s, i) => {
+        const start = angle + i * arc;
+        const end = start + arc;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, start, end); ctx.closePath();
+        ctx.fillStyle = s.color; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(start + arc/2);
+        ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = '11px "Segoe UI", sans-serif';
+        ctx.fillText(s.label, r - 14, 4);
+        ctx.restore();
+      });
+
+      // Center
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 2*Math.PI);
+      ctx.fillStyle = '#FFD700'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = '#4A1A3A'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🎡', cx, cy + 5);
+    },
+
+    spin() {
+      if (this.isSpinning || State._data.wheelSpinsRemaining <= 0) return;
+      this.isSpinning = true;
+      State._data.wheelSpinsRemaining--;
+      document.getElementById('wheel-spins').textContent = State._data.wheelSpinsRemaining;
+      document.getElementById('wheel-section').classList.remove('hidden');
+
+      const totalRot = Math.random() * 3600 + 3600;
+      const startAngle = this.currentAngle;
+      const startTime = performance.now();
+      const duration = 3800;
+
+      const tickInt = setInterval(() => {
+        if (State._data.settings.sfxEnabled) Audio.playSFX('wheelTick');
+      }, 90);
+
+      const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+
+      const animate = (now) => {
+        const elapsed = now - startTime;
+        const prog = Math.min(elapsed / duration, 1);
+        const angleDeg = startAngle + totalRot * easeOutCubic(prog);
+        this.currentAngle = angleDeg % 360;
+        this.draw(angleDeg * (Math.PI / 180));
+
+        if (prog < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          clearInterval(tickInt);
+          this.isSpinning = false;
+          this.resolve();
+        }
+      };
+      requestAnimationFrame(animate);
+    },
+
+    resolve() {
+      const normalized = ((this.currentAngle % 360) + 360) % 360;
+      const pointerDeg = (360 - normalized + 90) % 360;
+      const segSize = 360 / this.segments.length;
+      const idx = Math.floor(pointerDeg / segSize) % this.segments.length;
+      const result = this.segments[idx];
+
+      Audio.playSFX('wheelResult');
+      UI.showToast('结果：' + result.label + '！', 'special');
+
+      switch(result.action) {
+        case 'double':
+          if (State._data.currentCard) {
+            const bonus = State._data.currentCard.points;
+            State._data.scores[State._data.currentPlayerIndex] += bonus;
+            UI.showToast('+' + bonus + ' 额外积分！', 'success');
+          }
+          break;
+        case 'mystery':
+          GameEngine.drawCard();
+          break;
+        case 'partner_choice':
+          GameplayScreen.showPartnerChoice();
+          break;
+        case 'free_skip':
+          State._data._freeSkipAvailable = true;
+          UI.showToast('下次跳过无惩罚~', 'info');
+          break;
+        case 'bonus_turn':
+          State._data._bonusTurnPending = true;
+          UI.showToast('本轮结束后再玩一轮！', 'info');
+          break;
+        case 'add_card':
+          GameplayScreen.showAddCardModal();
+          break;
+        case 'steal':
+          const oi = 1 - State._data.currentPlayerIndex;
+          const stolen = Math.min(15, State._data.scores[oi]);
+          State._data.scores[oi] -= stolen;
+          State._data.scores[State._data.currentPlayerIndex] += stolen;
+          UI.showToast('偷取了 ' + stolen + ' 分！', 'info');
+          break;
+        case 'nothing': break;
+      }
+      State.save();
+      GameplayScreen.render();
+    },
+  };
+
+  // ==========================================================
+  // SETTINGS SCREEN
+  // ==========================================================
+  const SettingsScreen = {
+    render() {
+      const s = State._data.settings;
+      document.querySelectorAll('[data-setting]').forEach(el => {
+        const key = el.dataset.setting;
+        if (el.type === 'checkbox') el.checked = !!s[key];
+        else el.value = s[key];
+      });
+    },
+  };
+
+  // ==========================================================
+  // HISTORY SCREEN
+  // ==========================================================
+  const HistoryScreen = {
+    render() {
+      const list = document.getElementById('history-list');
+      if (!State._data.sessionHistory || State._data.sessionHistory.length === 0) {
+        list.innerHTML = '<p style="text-align:center;opacity:0.5;">暂无记录，开始游戏吧~</p>';
+        return;
+      }
+      list.innerHTML = [...State._data.sessionHistory].reverse().map(h =>
+        '<div class="history-entry' + (h.completed ? '' : ' he-skipped') + '">' +
+        '<div class="he-turn">#' + h.turnNumber + '</div>' +
+        '<div class="he-content"><div class="he-player">' + h.playerName + ' · ' +
+        (h.cardCategory === 'truth' ? '💬真心话' : '⚡大冒险') + ' · ' +
+        ({mild:'💕',warm:'🔥',hot:'🌶️'}[h.cardTier]||'') + '</div>' +
+        '<div>' + h.cardText + '</div>' +
+        '<div style="font-size:0.75rem;opacity:0.6;">' + (h.completed ? '✅ +' + h.pointsEarned + '分' : '⏭️ 已跳过') + '</div></div></div>'
+      ).join('');
+    },
+  };
+
+  // ==========================================================
+  // EVENT DELEGATION
+  // ==========================================================
+  function handleClick(e) {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+
+    // Init Audio on first user interaction
+    Audio.ensureCtx();
+    if (State._data.settings.sfxEnabled && !['toggle-tier','select-avatar','toggle-personality','select-color','select-scenario'].includes(action)) {
+      Audio.playSFX('buttonClick');
+    }
+
+    switch(action) {
+      // Navigation
+      case 'go-welcome': UI.navigateTo('welcome'); break;
+      case 'go-characters': UI.navigateTo('characters'); break;
+      case 'go-scenario': UI.navigateTo('scenario'); break;
+      case 'go-tiers': UI.navigateTo('tiers'); break;
+      case 'go-gameplay': UI.navigateTo('gameplay'); break;
+      case 'go-settings': UI.navigateTo('settings'); break;
+      case 'go-history': UI.navigateTo('history'); break;
+
+      // Game
+      case 'start-game': GameEngine.start(); break;
+      case 'draw-card': GameEngine.drawCard(); break;
+      case 'complete-card': GameEngine.completeCard(); break;
+      case 'skip-card': GameEngine.skipCard(); break;
+      case 'end-game': GameEngine.endGame(); break;
+      case 'restart-game':
+        if (confirm('确定要重新开始吗？当前进度会丢失，但角色和设置保持不变~')) {
+          Audio.stopMusic();
+          GameEngine.start();
+        }
+        break;
+      case 'spin-wheel': Wheel.spin(); break;
+
+      // Continue
+      case 'continue-game':
+        if (GameEngine.loadGame()) {
+          if (State._data.gamePhase === 'game_over') UI.navigateTo('welcome');
+          else if (State._data.currentScreen === 'gameplay') UI.navigateTo('gameplay');
+          else UI.navigateTo('welcome');
+          UI.showToast('已恢复上次游戏进度~', 'info');
+        } else {
+          UI.showToast('没有找到存档', 'warning');
+        }
+        break;
+
+      // Character
+      case 'select-avatar': CharacterScreen.selectAvatar(target); break;
+      case 'toggle-personality': CharacterScreen.togglePersonality(target); break;
+      case 'select-color': CharacterScreen.selectColor(target); break;
+
+      // Scenario
+      case 'select-scenario': ScenarioScreen.select(target); break;
+      case 'create-scenario': ScenarioScreen.showCreateModal(); break;
+
+      // Tier
+      case 'toggle-tier': TierScreen.toggle(target); break;
+
+      // Settings
+      case 'reset-data':
+        if (confirm('确定要清除所有数据吗？此操作不可恢复！')) { Storage.clearAll(); location.reload(); }
+        break;
+      case 'add-custom-card': GameplayScreen.showAddCardModal(); break;
+      case 'clear-history':
+        if (confirm('确定要清除当前会话记录吗？')) { State._data.sessionHistory = []; State.save(); HistoryScreen.render(); UI.showToast('记录已清除', 'info'); }
+        break;
+
+      // Modal
+      case 'close-modal': UI.hideModal(); break;
+    }
+  }
+
+  function handleChange(e) {
+    const el = e.target.closest('[data-setting]');
+    if (!el) return;
+    const key = el.dataset.setting;
+    const val = el.type === 'checkbox' ? el.checked : (el.type === 'select-one' ? el.value : el.value);
+    State.updateSetting(key, val);
+    if (key === 'musicEnabled') {
+      if (val) Audio.startMusic(); else Audio.stopMusic();
+    }
+  }
+
+  function handleInput(e) {
+    const el = e.target.closest('[data-field="name"]');
+    if (!el) return;
+    State.setPlayer(el.dataset.player, { name: el.value });
+  }
+
+  // ==========================================================
+  // INIT
+  // ==========================================================
+  function init() {
+    State.init();
+    Particles.init();
+    Wheel.init();
+    createFloatingHearts();
+
+    // Event listeners
+    document.getElementById('app-container').addEventListener('click', handleClick);
+    document.getElementById('app-container').addEventListener('change', handleChange);
+    document.getElementById('app-container').addEventListener('input', handleInput);
+
+    // Card click (the whole card-front acts as draw button)
+    document.getElementById('card-front').addEventListener('click', () => {
+      Audio.ensureCtx();
+      if (State._data.gamePhase === 'waiting_draw') GameEngine.drawCard();
+    });
+
+    WelcomeScreen.render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
+</body>
+</html>
